@@ -347,7 +347,9 @@ runs:
         cache-from: ${{ inputs.cache_from }}
         cache-to: ${{ steps.setup.outputs.will_publish == 'true' && inputs.cache_to || '' }}
         provenance: ${{ steps.setup.outputs.will_publish == 'true' && 'mode=max' || 'false' }}
-        sbom: ${{ steps.setup.outputs.will_publish == 'true' }}
+        # The SBOM scanner image is mirrored via getsentry/image-mirror, so
+        # publishing builds don't fail when Docker Hub rejects the pull.
+        sbom: ${{ steps.setup.outputs.will_publish == 'true' && 'generator=ghcr.io/getsentry/image-mirror-docker-buildkit-syft-scanner:1.13.0' || 'false' }}
         push: false # Publish via an explicit image output, so we can force gzip.
         outputs: |
           ${{ inputs.outputs }}
