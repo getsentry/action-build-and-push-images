@@ -348,10 +348,8 @@ runs:
         cache-to: ${{ steps.setup.outputs.will_publish == 'true' && inputs.cache_to || '' }}
         provenance: ${{ steps.setup.outputs.will_publish == 'true' && 'mode=max' || 'false' }}
         sbom: ${{ steps.setup.outputs.will_publish == 'true' }}
-        push: false # Publish via an explicit image output, so we can force gzip.
-        outputs: |
-          ${{ inputs.outputs }}
-          ${{ steps.setup.outputs.will_publish == 'true' && 'type=image,push=true,compression=gzip,force-compression=true' || '' }}
+        push: ${{ steps.setup.outputs.will_publish == 'true' }}
+        outputs: ${{ inputs.outputs }}
 
     - name: Output image URLs
       id: output-urls
