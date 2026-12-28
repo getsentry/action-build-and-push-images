@@ -169,4 +169,4 @@ The action publishes to an enabled registry (`ghcr` or `google_ar`) on these eve
 
 The SHA tag is the full commit SHA with `tag_prefix` and `tag_suffix` applied. For pull requests the action uses the PR head SHA. For merge queues it uses the merge group head SHA. `tag_latest` and `tag_nightly` turn off the `latest` and `nightly` tags.
 
-When the action publishes, it also writes the `cache_to` cache, an SBOM, and provenance attestations, and pushes gzip-compressed layers.
+When the action publishes, it also writes the `cache_to` cache, an SBOM, and provenance attestations. Base image layers keep their compression, such as zstd for Docker Hardened Images, so pulling those images needs Docker 23.0 or later.
