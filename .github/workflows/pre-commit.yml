@@ -7,17 +7,14 @@ on:
 jobs:
   pre-commit:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      - name: Get changed files
-        id: changes
-        uses: dorny/paths-filter@0bc4621a3135347011ad047f9ecf449bf72ce2bd # v3.0.0
         with:
-          list-files: json
-          filters: |
-            all:
-              - added|modified: '**/*'
+          persist-credentials: false
+          # pre-commit diffs HEAD against its first parent.
+          fetch-depth: 2
 
       - uses: actions/setup-python@65d7f2d534ac1bc67fcd62888c5f4f3d2cb2b236 # v4
 
@@ -31,8 +28,6 @@ jobs:
           pip install pre-commit
           pre-commit install-hooks
 
+      # On pull requests, HEAD is the merge commit, so this covers every changed file.
       - name: Run pre-commit
-        run: |
-          jq '.[]' --raw-output <<< '${{steps.changes.outputs.all_files}}' |
-          # Run pre-commit to lint and format check files that were changed (but not deleted)
-          xargs pre-commit run --files
+        run: pre-commit run --from-ref HEAD^1 --to-ref HEAD
